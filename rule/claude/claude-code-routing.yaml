@@ -1,14 +1,15 @@
 # NAME: AI
 # AUTHOR: Codex (generated for anysee)
 # REPO: https://github.com/anysee/claude-code-routing
-# UPDATED: 2027-01-01
-# DOMAIN: 10
-# DOMAIN-SUFFIX: 23
+# UPDATED: 2027-01-02
+# DOMAIN: 12
+# DOMAIN-SUFFIX: 32
+# DOMAIN-KEYWORD: 3
 # GEOSITE: 2
 # IP-CIDR: 2
 # IP-CIDR6: 1
 # IP-ASN: 1
-# TOTAL: 39
+# TOTAL: 53
 payload:
   # OpenAI
   - DOMAIN-SUFFIX,openai.com
@@ -22,9 +23,10 @@ payload:
   - DOMAIN-SUFFIX,oaistatsig.com
   - DOMAIN,cdn.openaimerge.com
   - DOMAIN,openaiapi-site.azureedge.net
-  - DOMAIN-SUFFIX,chatgpt.livekit.cloud
-  - DOMAIN-SUFFIX,host.livekit.cloud
-  - DOMAIN-SUFFIX,turn.livekit.cloud
+  - DOMAIN-SUFFIX,livekit.io
+  - DOMAIN-SUFFIX,livekit.cloud
+  - DOMAIN-SUFFIX,arkoselabs.com
+  - DOMAIN-SUFFIX,arkose.ai
   - DOMAIN-SUFFIX,sora.com
   - DOMAIN,chat.openai.com.cdn.cloudflare.net
   - DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
@@ -43,16 +45,39 @@ payload:
   - DOMAIN-SUFFIX,claudemcpclient.com
   - DOMAIN-SUFFIX,claudemcpcontent.com
 
-  # Anthropic authentication and CDN
-  - DOMAIN,anthropic.auth0.com
+  # Shared authentication
+  - DOMAIN-SUFFIX,auth0.com
+
+  # Anthropic CDN and website
   - DOMAIN,servd-anthropic-website.b-cdn.net
   - DOMAIN,anthropic.com.cdn.cloudflare.net
   - DOMAIN,anthropic-com.ghost.io
 
-  # Anthropic inbound ranges, then ASN fallback for known IPs
-  - IP-CIDR,160.79.104.0/23,no-resolve
+  # Telemetry
+  - DOMAIN,browser-intake-us5-datadoghq.com
+  - DOMAIN-SUFFIX,sentry.io
+  - DOMAIN-SUFFIX,statsig.com
+  - DOMAIN-SUFFIX,statsigapi.net
+
+  # Shared widgets and analytics
+  - DOMAIN-SUFFIX,intercom.io
+  - DOMAIN-SUFFIX,intercomcdn.com
+  - DOMAIN,cdn.usefathom.com
+
+  # Identity verification (KYC)
+  - DOMAIN,maps.googleapis.com
+  - DOMAIN-SUFFIX,withpersona.com
+  - DOMAIN-SUFFIX,frompersona.com
+
+  # Telemetry keywords
+  - DOMAIN-KEYWORD,datadog
+  - DOMAIN-KEYWORD,sentry
+  - DOMAIN-KEYWORD,sift
+
+  # Anthropic IP ranges and ASN
+  - IP-CIDR,160.79.104.0/21,no-resolve
   - IP-CIDR,153.61.224.0/22,no-resolve
-  - IP-CIDR6,2607:6bc0::/48,no-resolve
+  - IP-CIDR6,2607:6bc0::/32,no-resolve
   - IP-ASN,399358,no-resolve
 
   # GeoSite fallback
