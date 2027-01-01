@@ -6,17 +6,20 @@
 
 ## 匹配范围
 
-规则集按以下顺序匹配，共 39 条。任一条命中后，Mihomo 使用主配置中 `RULE-SET` 指定的策略组。
+Claude 部分参考 [Net.Coffee 分流清单](https://ip.net.coffee/claude/site.html)，默认将登录、身份验证、遥测和客服等共享服务交给与 AI 主站相同的策略组。其他应用访问这些域名时也会命中。如果希望这些连接使用同一个出口，请在策略组中选择固定节点。
+
+规则集共 53 条，按以下顺序匹配。具体域名覆盖范围还取决于本机的 GeoSite 数据。
 
 | 类型 | 数量 | 匹配内容 |
 | --- | ---: | --- |
-| 域名和域名后缀 | 33 | 核心服务、登录、静态资源及部分语音和 CDN 域名 |
-| IP 网段和 ASN | 4 | Anthropic 公布的三个入站网段及 AS399358 |
-| GeoSite | 2 | `anthropic` 和 `openai`，具体域名取决于本机数据库 |
+| 精确域名和域名后缀 | 44 | 主站、API、CDN、语音、认证、遥测和第三方组件 |
+| 关键词 | 3 | `datadog`、`sentry`、`sift` |
+| IP 网段和 ASN | 4 | Net.Coffee 列出的 `160.79.104.0/21`、`2607:6bc0::/32`、AS399358，以及 Anthropic 公布的 `153.61.224.0/22` |
+| GeoSite | 2 | `anthropic` 和 `openai` |
 
-- 去掉了 `openai`、`datadog`、`sentry` 和 `sift` 关键词匹配。共享服务只保留部分明确的主机或子域，例如 `anthropic.auth0.com` 和 `chatgpt.livekit.cloud`。GeoSite 仍可能包含第三方端点。
-- 移除了 `category-ntp`。系统校时流量继续按主配置中的其他规则处理。本规则集不指定它直连或走代理。
-- IP 规则都带 `no-resolve`，仅在已知目标 IP 时匹配，不会为这些规则额外解析域名。ASN 的范围可能大于列出的三个网段。
+IP 规则都带 `no-resolve`，仅在已知目标 IP 时匹配，不会为这些规则额外解析域名。ASN 的范围可能大于列出的三个网段。
+
+系统校时仍按主配置中的其他规则处理。这里没有启用 Net.Coffee 列出的可选 `category-ntp` 兜底。
 
 ## 使用前
 
@@ -75,16 +78,16 @@ function main(config) {
 }
 ```
 
-## 登录与身份验证
+## 共享服务与登录验证
 
-hCaptcha、Cloudflare 验证、Persona、Google Maps 和 Intercom 也服务于其他网站，默认不为它们添加整站分流。如果遇到登录或验证失败，先查看连接日志。确认需要同一出口时，可按需将下列规则放到主配置的 `rules` 中，排在通用规则之前。
+- 登录、语音和验证服务包括 Auth0、LiveKit、Arkose、`maps.googleapis.com` 及 Persona 的 `withpersona.com`、`frompersona.com`。
+- 遥测与客服包括 Datadog、Sentry、Sift、Statsig、Intercom 和 `cdn.usefathom.com`。
+
+如果登录时还需要让 hCaptcha 或 Cloudflare 验证走同一策略组，可将以下两条可选规则加入主配置的 `rules`，放在通用规则之前。其他网站使用相同验证服务时也会受影响。
 
 ```yaml
-# 仅启用实际需要的条目。其他网站访问相同域名时也会受影响。
 - DOMAIN-SUFFIX,hcaptcha.com,🤖 AI服务
 - DOMAIN,challenges.cloudflare.com,🤖 AI服务
-- DOMAIN-SUFFIX,withpersona.com,🤖 AI服务
-- DOMAIN-SUFFIX,frompersona.com,🤖 AI服务
 ```
 
 ## 检查分流结果
@@ -94,7 +97,8 @@ hCaptcha、Cloudflare 验证、Persona、Google Maps 和 Intercom 也服务于�
 | 目标 | 预期结果 |
 | --- | --- |
 | `api.anthropic.com`、`ws.chatgpt.com`、`oaistatsig.com` | 命中 `RuleSet(ai)` |
-| `time.apple.com`、`ntp.aliyun.com`、`maps.googleapis.com` | 由其他规则处理 |
+| `maps.googleapis.com`、`api.withpersona.com`、`cdn.usefathom.com` | 命中 `RuleSet(ai)` |
+| `time.apple.com`、`ntp.aliyun.com` | 由其他规则处理 |
 
 如果结果不符，检查运行模式、规则顺序、提供者更新时间和 GeoSite 加载日志。示例中的 `interval: 86400` 表示每 24 小时更新一次规则文件，GeoSite 和 ASN 数据由内核另行管理。
 
@@ -111,7 +115,7 @@ hCaptcha、Cloudflare 验证、Persona、Google Maps 和 Intercom 也服务于�
 
 ## 致谢
 
-早期版本参考了 Net.Coffee 的以下资料。
+本项目参考了 Net.Coffee 的以下资料。
 
 - [Claude Code 域名分流规则大全 - 域名列表配置](https://ip.net.coffee/claude/site.html)
 - [Claude Code 稳定使用指南 - 减少风控 - 配置优化](https://ip.net.coffee/claude/claudecode.html)
