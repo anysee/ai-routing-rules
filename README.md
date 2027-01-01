@@ -1,8 +1,14 @@
-# AI 分流规则
+# AI 分流规则 · AI Routing Rules
 
-将 OpenAI、ChatGPT、Sora、Anthropic、Claude 和 Claude Code 的相关连接交给指定策略组。适用于 Mihomo（Clash.Meta）及使用该内核的 Clash Verge Rev。
+将 OpenAI（ChatGPT、Codex、Sora）和 Anthropic（Claude、Claude Code）的相关连接交给指定策略组。适用于 Mihomo（Clash.Meta）及使用该内核的 Clash Verge Rev。
 
-[规则文件](rule/claude/claude-code-routing.yaml) 使用 `payload` 格式，需要在主配置中以 `behavior: classical` 引用。已有订阅可沿用原链接，刷新规则集即可。
+[规则文件](rule/ai.yaml) 使用 `payload` 格式，需要在主配置中以 `behavior: classical` 引用。
+
+> **旧订阅迁移**
+>
+> 仓库和规则文件均已更名，旧路径已删除。请将规则提供者的 `url` 改为下方的新地址。若配置中指定了 `path`，可同步改成 `./rule/ai.yaml`。保留原来的 `ai` 标识和策略组，重新加载配置并刷新规则集。
+>
+> `https://raw.githubusercontent.com/anysee/ai-routing-rules/main/rule/ai.yaml`
 
 ## 匹配范围
 
@@ -39,8 +45,8 @@ rule-providers:
     type: http
     behavior: classical
     format: yaml
-    path: ./rule/claude/claude-code-routing.yaml
-    url: https://raw.githubusercontent.com/anysee/claude-code-routing/main/rule/claude/claude-code-routing.yaml
+    path: ./rule/ai.yaml
+    url: https://raw.githubusercontent.com/anysee/ai-routing-rules/main/rule/ai.yaml
     interval: 86400
 
 rules:
@@ -62,7 +68,7 @@ rule-providers:
     type: http
     behavior: classical
     format: yaml
-    url: https://raw.githubusercontent.com/anysee/claude-code-routing/main/rule/claude/claude-code-routing.yaml
+    url: https://raw.githubusercontent.com/anysee/ai-routing-rules/main/rule/ai.yaml
     interval: 86400
 ```
 
